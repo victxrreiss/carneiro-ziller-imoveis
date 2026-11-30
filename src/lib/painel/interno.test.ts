@@ -51,6 +51,17 @@ describe("dados internos do imóvel (captação e proprietário)", () => {
     expect(JSON.stringify(doRicardo)).not.toContain("Proprietária de Teste");
   });
 
+  test("corretor com a permissão de ver dados internos vê e edita em imóvel de outro responsável", async () => {
+    await salvarImovel(amb.mariana, "cz1009", await entradaCom("cz1009", PROPRIETARIO), "salvar", new Date(), amb.db);
+    const ricardo = { ...amb.ricardo, veDadosInternos: true };
+    expect((await obterParaEdicao(ricardo, "cz1009", amb.db))!.interno).toEqual(PROPRIETARIO);
+    const r = await salvarImovel(ricardo, "cz1009", await entradaCom("cz1009", { ...PROPRIETARIO, proprietarioNome: "Nome Corrigido" }), "salvar", new Date(), amb.db);
+    expect(r.ok).toBe(true);
+    expect(await linha("cz1009")).toMatchObject({ proprietarioNome: "Nome Corrigido", alteradoPorId: amb.ricardo.id });
+    // Sem a permissão, volta a não ver.
+    expect((await obterParaEdicao({ ...amb.ricardo, veDadosInternos: false }, "cz1009", amb.db))!.interno).toBeNull();
+  });
+
   test("outro corretor salva o imóvel: o que mandar em `interno` é ignorado e o gravado fica", async () => {
     await salvarImovel(amb.mariana, "cz1009", await entradaCom("cz1009", PROPRIETARIO), "salvar", new Date(), amb.db);
     const tentativa = { ...PROPRIETARIO, proprietarioNome: "Outro Nome", proprietarioTelefone: "" };

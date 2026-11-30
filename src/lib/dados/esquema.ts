@@ -45,6 +45,8 @@ export const usuarios = pgTable(
     trocarSenha: boolean("trocar_senha").notNull().default(false),
     /** ADMIN: recebe por e-mail os contatos de todos os imóveis (configurável; o responsável sempre recebe os do imóvel dele). */
     recebeContatos: boolean("recebe_contatos").notNull().default(true),
+    /** Corretor que vê e edita captador e proprietário de todos os imóveis, não só dos que é responsável. */
+    veDadosInternos: boolean("ve_dados_internos").notNull().default(false),
     senhaProvisoriaExpiraEm: momento("senha_provisoria_expira_em"),
     criadoEm: momento("criado_em").notNull().defaultNow(),
   },

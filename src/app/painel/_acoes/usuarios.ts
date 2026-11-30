@@ -2,7 +2,7 @@
 
 // Server Actions de usuários (só ADMIN) e de Minha conta (qualquer usuário, só a própria conta).
 import { revalidatePath } from "next/cache";
-import { alterarPapel, convidar, definirRecebeContatos, definirSenhaProvisoria, desativar, editarNome, reativar, reenviarConvite, trocarSenha, type ErrosTrocaSenha, type ErrosUsuario } from "@/lib/painel/contas";
+import { alterarPapel, convidar, definirRecebeContatos, definirVeDadosInternos, definirSenhaProvisoria, desativar, editarNome, reativar, reenviarConvite, trocarSenha, type ErrosTrocaSenha, type ErrosUsuario } from "@/lib/painel/contas";
 import { ehAdmin, type UsuarioLogado } from "@/lib/painel/regras";
 import { usuarioDaAcao } from "@/lib/painel/sessao";
 import { painel } from "@/lib/routes";
@@ -37,6 +37,7 @@ export async function editarUsuarioAction(
   nome: unknown,
   papel?: unknown,
   recebeContatos?: unknown,
+  veDadosInternos?: unknown,
 ): Promise<{ ok: true } | { ok: false; erro: string; campo?: "papel" }> {
   const u = await admin();
   if (!u) return { ok: false, erro: "Só o ADMIN edita usuários." };
@@ -51,6 +52,7 @@ export async function editarUsuarioAction(
     }
   }
   if (typeof recebeContatos === "boolean") await definirRecebeContatos(u, alvo, recebeContatos);
+  if (typeof veDadosInternos === "boolean") await definirVeDadosInternos(u, alvo, veDadosInternos);
   revalidatePath(painel.usuarios);
   return { ok: true };
 }

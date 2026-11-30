@@ -1,0 +1,1 @@
+ALTER TABLE "usuarios" ADD COLUMN "ve_dados_internos" boolean DEFAULT false NOT NULL;

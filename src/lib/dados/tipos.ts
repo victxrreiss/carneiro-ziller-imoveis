@@ -81,6 +81,8 @@ export type RegistroUsuario = {
   /** Senha provisória: precisa ser trocada no primeiro acesso. */
   trocarSenha: boolean;
   senhaProvisoriaExpiraEm: string | null;
+  /** Vê captador e proprietário de todos os imóveis (permissão dada pelo ADMIN). */
+  veDadosInternos: boolean;
 };
 
 export type TipoToken = "convite" | "redefinicao";

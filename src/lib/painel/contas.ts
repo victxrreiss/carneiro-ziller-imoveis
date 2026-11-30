@@ -42,11 +42,12 @@ function paraRegistro(r: LinhaUsuarioBanco): RegistroUsuario {
     conviteEnviadoEm: iso(r.conviteEnviadoEm),
     trocarSenha: r.trocarSenha,
     senhaProvisoriaExpiraEm: iso(r.senhaProvisoriaExpiraEm),
+    veDadosInternos: r.veDadosInternos,
   };
 }
 
 export function paraLogado(u: RegistroUsuario): UsuarioLogado {
-  return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, trocarSenha: u.trocarSenha };
+  return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, trocarSenha: u.trocarSenha, veDadosInternos: u.veDadosInternos };
 }
 
 async function porEmail(db: Db, email: string): Promise<LinhaUsuarioBanco | undefined> {
@@ -252,6 +253,8 @@ export type LinhaUsuario = {
   imoveis: number;
   /** ADMIN: recebe por e-mail os contatos de todos os imóveis. */
   recebeContatos: boolean;
+  /** Corretor: vê captador e proprietário de todos os imóveis. */
+  veDadosInternos: boolean;
 };
 
 export async function listarUsuarios(db: Db = conexao()): Promise<LinhaUsuario[]> {
@@ -270,6 +273,7 @@ export async function listarUsuarios(db: Db = conexao()): Promise<LinhaUsuario[]
       conviteEnviadoEm: iso(u.conviteEnviadoEm),
       imoveis: contagem.get(u.id) ?? 0,
       recebeContatos: u.recebeContatos,
+      veDadosInternos: u.veDadosInternos,
     }))
     .sort((a, b) => (a.papel === "admin" ? -1 : b.papel === "admin" ? 1 : ordem[a.situacao] - ordem[b.situacao] || a.nome.localeCompare(b.nome)));
 }
@@ -370,6 +374,13 @@ export async function alterarPapel(admin: UsuarioLogado, usuarioId: string, pape
 export async function definirRecebeContatos(admin: UsuarioLogado, usuarioId: string, recebe: boolean, db: Db = conexao()): Promise<boolean> {
   if (admin.papel !== "admin") return false;
   const r = await db.update(usuarios).set({ recebeContatos: recebe }).where(eq(usuarios.id, usuarioId)).returning({ id: usuarios.id });
+  return r.length > 0;
+}
+
+/** Dá ou tira de um usuário a permissão de ver captador e proprietário de todos os imóveis. */
+export async function definirVeDadosInternos(admin: UsuarioLogado, usuarioId: string, ve: boolean, db: Db = conexao()): Promise<boolean> {
+  if (admin.papel !== "admin") return false;
+  const r = await db.update(usuarios).set({ veDadosInternos: ve }).where(eq(usuarios.id, usuarioId)).returning({ id: usuarios.id });
   return r.length > 0;
 }
 

@@ -46,6 +46,7 @@ function GavetaUsuario({ gaveta, eu, onFechar, onConcluido }: { gaveta: Gaveta; 
   const [email, setEmail] = useState("");
   const [papel, setPapel] = useState<"admin" | "corretor">(editar?.papel ?? "corretor");
   const [recebe, setRecebe] = useState(editar?.recebeContatos ?? true);
+  const [veInternos, setVeInternos] = useState(editar?.veDadosInternos ?? false);
   // Ninguém muda o próprio papel (o servidor também confere).
   const papelEditavel = !editar || editar.id !== eu;
   const [erros, setErros] = useState<{ nome?: string; email?: string; papel?: string }>({});
@@ -69,7 +70,13 @@ function GavetaUsuario({ gaveta, eu, onFechar, onConcluido }: { gaveta: Gaveta; 
     iniciar(async () => {
       try {
         if (editar) {
-          const r = await editarUsuarioAction(editar.id, nome, papelEditavel ? papel : undefined, papel === "admin" ? recebe : undefined);
+          const r = await editarUsuarioAction(
+            editar.id,
+            nome,
+            papelEditavel ? papel : undefined,
+            papel === "admin" ? recebe : undefined,
+            papel === "corretor" ? veInternos : undefined,
+          );
           if (!r.ok) {
             if (r.campo === "papel") setErros({ papel: r.erro });
             else {
@@ -269,6 +276,16 @@ function GavetaUsuario({ gaveta, eu, onFechar, onConcluido }: { gaveta: Gaveta; 
                     <span className="im-lbl">PAPEL</span>
                     <div className="pn-ro">ADMIN (você)</div>
                     <p className="pn-hint">Outro ADMIN pode mudar o seu papel; você não muda o próprio.</p>
+                  </div>
+                )}
+                {editar && papel === "corretor" && (
+                  <div className="im-field">
+                    <span className="im-lbl">CAPTADOR E PROPRIETÁRIO</span>
+                    <label className={veInternos ? "pn-check is-on" : "pn-check"}>
+                      <input type="checkbox" checked={veInternos} disabled={enviando} onChange={(e) => setVeInternos(e.target.checked)} />
+                      <span>Ver e editar em todos os imóveis</span>
+                    </label>
+                    <p className="pn-hint">Desligado, a pessoa só vê esses dados nos imóveis em que é a responsável. ADMINs sempre veem.</p>
                   </div>
                 )}
                 {editar && papel === "admin" && (

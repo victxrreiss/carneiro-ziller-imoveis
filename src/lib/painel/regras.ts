@@ -14,7 +14,15 @@ export const UFS = [
 export const LIMITES = { titulo: 90, alt: 140, nome: 120, textoCurto: 120, fotos: 80, fotoMB: 15, observacoes: 2000 } as const;
 export const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"] as const;
 
-export type UsuarioLogado = { id: string; nome: string; email: string; papel: Papel; trocarSenha: boolean };
+export type UsuarioLogado = {
+  id: string;
+  nome: string;
+  email: string;
+  papel: Papel;
+  trocarSenha: boolean;
+  /** Vê captador e proprietário de todos os imóveis (permissão por usuário, dada pelo ADMIN). */
+  veDadosInternos?: boolean;
+};
 
 export const ehAdmin = (u: Pick<UsuarioLogado, "papel">) => u.papel === "admin";
 
@@ -30,11 +38,12 @@ export function podeEditar(u: Pick<UsuarioLogado, "papel">): boolean {
 export const podeExcluir = podeEditar;
 
 /**
- * Captação e proprietário (decisão do usuário, 24/11/2026): só o ADMIN e o responsável pelo imóvel
- * veem e editam. Nunca aparecem no site.
+ * Captação e proprietário (decisões do usuário, 24 e 30/11/2026): veem e editam o ADMIN, o
+ * responsável pelo imóvel e quem tem a permissão "ver dados internos" de todos os imóveis.
+ * Nunca aparecem no site.
  */
-export function podeVerInterno(u: Pick<UsuarioLogado, "id" | "papel">, responsavelId: string): boolean {
-  return ehAdmin(u) || u.id === responsavelId;
+export function podeVerInterno(u: Pick<UsuarioLogado, "id" | "papel" | "veDadosInternos">, responsavelId: string): boolean {
+  return ehAdmin(u) || u.id === responsavelId || u.veDadosInternos === true;
 }
 
 // ---------- Cadastro de imóvel ----------

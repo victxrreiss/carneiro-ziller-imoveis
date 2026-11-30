@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { usuarios } from "@/lib/dados/esquema";
 import { criarAmbiente, type Ambiente } from "@/lib/dados/testes";
-import { alterarPapel, convidar, definirSenhaProvisoria, desativar } from "./contas";
+import { alterarPapel, convidar, definirSenhaProvisoria, definirVeDadosInternos, desativar, lerSessao, abrirSessao, listarUsuarios } from "./contas";
 import type { UsuarioLogado } from "./regras";
 
 let amb: Ambiente;
@@ -59,5 +59,16 @@ describe("papéis", () => {
   test("senha provisória de outro ADMIN continua proibida", async () => {
     await alterarPapel(amb.admin, amb.mariana.id, "admin", amb.db);
     expect(await definirSenhaProvisoria(amb.admin, amb.mariana.id, Date.now(), amb.db)).toEqual({ ok: false, erro: "proibido" });
+  });
+
+  test("permissão de ver dados internos: só o ADMIN dá ou tira; chega à sessão e à lista", async () => {
+    expect(await definirVeDadosInternos(amb.mariana, amb.ricardo.id, true, amb.db)).toBe(false);
+    expect(await definirVeDadosInternos(amb.admin, amb.ricardo.id, true, amb.db)).toBe(true);
+    const token = await abrirSessao(amb.ricardo.id, Date.now(), amb.db);
+    const s = await lerSessao(token, Date.now(), amb.db);
+    expect(s.usuario?.veDadosInternos).toBe(true);
+    expect((await listarUsuarios(amb.db)).find((u) => u.id === amb.ricardo.id)?.veDadosInternos).toBe(true);
+    await definirVeDadosInternos(amb.admin, amb.ricardo.id, false, amb.db);
+    expect((await lerSessao(token, Date.now(), amb.db)).usuario?.veDadosInternos).toBe(false);
   });
 });

@@ -1009,7 +1009,7 @@ export function FormImovel({
                 <h2 id="pn-s-int">
                   <IcCadeado size={16} /> Captação e proprietário (uso interno — não aparece no site)
                 </h2>
-                <p>Só você{usuario.admin ? " (ADMIN) e o responsável pelo imóvel veem" : " e o ADMIN veem"} estes dados. Nunca vão para o site.</p>
+                <p>Só os ADMINs, o responsável pelo imóvel e quem tem permissão veem estes dados. Nunca vão para o site.</p>
               </div>
               <div className="pn-row is-2">
                 <div className={classeCampo("captador")} id="pn-f-captador">
