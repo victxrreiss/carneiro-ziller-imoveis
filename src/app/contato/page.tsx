@@ -14,7 +14,7 @@ export default function ContatoPage() {
       <div className="inst-contato">
         <div className="inst-texto">
           <p className="inst-lead">
-            Atendimento personalizado para comprar, vender ou alugar imóveis de alto padrão em Belo Horizonte e Nova Lima.
+            Atendimento personalizado para comprar, vender ou alugar imóveis de alto padrão em Belo Horizonte, Nova Lima e São Paulo.
           </p>
           <a
             className="btn btn-whats"

@@ -11,6 +11,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { getContagemPorTipo, getOpcoesLocalizacao } from "@/lib/imoveis";
 import { temLancamentosParaMenu } from "@/lib/imoveis/lancamentos";
+import { locaisDaHome } from "@/lib/imoveis/regioes";
 import { ogPadrao } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default async function Home() {
       <Header current="home" variante="sobre-imagem" />
       <main>
         <Abertura>
-          <BuscaAbertura temLancamentos={temLancamentos} tipos={tipos.map((t) => t.tipo)} locais={locais} />
+          <BuscaAbertura temLancamentos={temLancamentos} tipos={tipos.map((t) => t.tipo)} locais={locaisDaHome(locais)} />
         </Abertura>
         {/* Cada seção leva o respiro embaixo (qualquer uma pode não aparecer); o de cima fica aqui. */}
         <div id={ANCORA_CONTEUDO} className="pt-[clamp(72px,9vw,128px)]">

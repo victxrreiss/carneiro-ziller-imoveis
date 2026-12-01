@@ -61,7 +61,7 @@ export const abertura: {
 
 /** Descrição padrão do site (metadados e Open Graph). */
 export const descricaoSite =
-  "Imóveis de alto padrão em Belo Horizonte e Nova Lima. Apartamentos, coberturas, casas em condomínio e terrenos selecionados pela Carneiro & Ziller Imóveis.";
+  "Imóveis de alto padrão em Belo Horizonte, Nova Lima e São Paulo. Apartamentos, coberturas, casas em condomínio e terrenos selecionados pela Carneiro & Ziller Imóveis.";
 
 /** Open Graph padrão: o layout o aplica; páginas que definem o próprio openGraph o espalham. */
 export const ogPadrao = {

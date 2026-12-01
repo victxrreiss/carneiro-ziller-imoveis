@@ -27,7 +27,7 @@ export function Institutional() {
         </h2>
         <p className="m-0 max-w-[58ch] text-[17px] leading-[1.65] font-light text-white/80">
           A Carneiro Invest Imóveis e a Ziller Negócios Imobiliários unem carteiras, equipes e experiência para oferecer uma
-          curadoria de imóveis em Belo Horizonte e Nova Lima, com atendimento próximo do primeiro contato à entrega das chaves.
+          curadoria de imóveis em Belo Horizonte, Nova Lima e São Paulo, com atendimento próximo do primeiro contato à entrega das chaves.
         </p>
         <div className="mt-2 flex w-full flex-wrap justify-center gap-3.5">
           <Link href={routes.sobre} className={`${botao} border-champanhe bg-champanhe text-noite hover:bg-[#D5BE97] hover:text-noite`}>

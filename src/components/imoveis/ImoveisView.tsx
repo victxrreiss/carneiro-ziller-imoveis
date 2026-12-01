@@ -49,7 +49,7 @@ export function ImoveisView({ filtros, resultado, localizacoes, tipos, temLancam
     <main>
       <section className="pg-cab">
         <div className="wrap">
-          <p className="pg-eyebrow">Belo Horizonte · Nova Lima</p>
+          <p className="pg-eyebrow">Belo Horizonte · Nova Lima · São Paulo</p>
           <h1 className="pg-titulo">{filtrosTela.finalidade === "lancamentos" ? "Lançamentos" : "Imóveis"}</h1>
         </div>
       </section>

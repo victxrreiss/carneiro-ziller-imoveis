@@ -17,7 +17,7 @@ export async function Footer() {
           <Link href={routes.home} className="cz-rodape-logo">
             <Logo forma="selo" variante="negativa" />
           </Link>
-          <p>Imóveis de alto padrão em Belo Horizonte e Nova Lima.</p>
+          <p>Imóveis de alto padrão em Belo Horizonte, Nova Lima e São Paulo.</p>
           {(social.instagram || social.linkedin) && (
             <div className="cz-rodape-social">
               {social.instagram && (

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { REGIOES, naRegiao, regiaoPorSlug } from "./regioes";
+import { REGIOES, locaisDaHome, naRegiao, regiaoPorSlug } from "./regioes";
 
 describe("REGIOES", () => {
   test("slugs na ordem da Home; só a primeira é grande", () => {
@@ -39,5 +39,22 @@ describe("REGIOES", () => {
     expect(regiaoDe("Alphaville Lagoa Dos Ingleses", "Nova Lima")).toBe("alphaville-lagoa-dos-ingleses");
     expect(regiaoDe("Belvedere", "Nova Lima")).toBe("belvedere");
     expect(regiaoDe("Belvedere", "Belo Horizonte")).toBe("belvedere");
+  });
+});
+
+describe("locaisDaHome", () => {
+  test("fica só com BH, Nova Lima e São Paulo, nessa ordem, mantendo os bairros", () => {
+    const locais = [
+      { cidade: "Angra dos Reis", bairros: ["Porto Frade"] },
+      { cidade: "Belo Horizonte", bairros: ["Lourdes"] },
+      { cidade: "Nova Lima", bairros: ["Vila da Serra"] },
+      { cidade: "sao paulo", bairros: ["Moema"] },
+      { cidade: "Vale do Sereno", bairros: ["Vale do Sereno"] },
+    ];
+    expect(locaisDaHome(locais)).toEqual([
+      { cidade: "Belo Horizonte", bairros: ["Lourdes"] },
+      { cidade: "Nova Lima", bairros: ["Vila da Serra"] },
+      { cidade: "sao paulo", bairros: ["Moema"] },
+    ]);
   });
 });

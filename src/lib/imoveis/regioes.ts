@@ -78,3 +78,14 @@ export function regiaoPorSlug(slug: string): Regiao | undefined {
 export function naRegiao(r: Regiao, i: Pick<Imovel, "bairro" | "cidade">): boolean {
   return r.bairros.some((b) => normalizar(b.bairro) === normalizar(i.bairro) && normalizar(b.cidade) === normalizar(i.cidade));
 }
+
+/**
+ * Cidades da busca da Home (pedido do cliente, 2026-12-01): só as praças principais. As outras
+ * cidades com imóvel publicado continuam no filtro de /imoveis.
+ */
+export const CIDADES_HOME: readonly string[] = ["Belo Horizonte", "Nova Lima", "São Paulo"];
+
+/** As opções de localização só com as cidades da Home, na ordem de `CIDADES_HOME`. */
+export function locaisDaHome<T extends { cidade: string }>(locais: readonly T[]): T[] {
+  return CIDADES_HOME.flatMap((c) => locais.filter((l) => normalizar(l.cidade) === normalizar(c)));
+}
