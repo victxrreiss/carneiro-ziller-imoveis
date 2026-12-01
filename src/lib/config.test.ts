@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ConfigAusente, configBanco, configBlob, configS3, configSmtp, emailsDeLeads, provedorFotos, urlDoSite, validarConfigProducao } from "./config";
+import { ConfigAusente, configBanco, configBlob, configGranCRM, configS3, configSmtp, emailsDeLeads, provedorFotos, urlDoSite, validarConfigProducao } from "./config";
 
 const completo = {
   DATABASE_URL: "postgres://u:p@host/db",
@@ -13,6 +13,7 @@ const completo = {
   SMTP_PORTA: "587",
   EMAIL_DE: "Carneiro & Ziller <painel@exemplo.test>",
   SITE_URL: "https://site.exemplo.test/",
+  GRANCRM_API_KEY: "gck_teste",
   NODE_ENV: "production",
 };
 
@@ -27,6 +28,14 @@ describe("configuração", () => {
     const { alertas } = validarConfigProducao({ ...completo, SMTP_HOST: "", SMTP_PORTA: undefined });
     expect(alertas).toHaveLength(1);
     expect(alertas[0]).toMatch(/SMTP_HOST.*SMTP_PORTA/);
+  });
+
+  test("GranCRM: opcional; sem a chave, alerta; URL padrão é a de produção", () => {
+    const { alertas } = validarConfigProducao({ ...completo, GRANCRM_API_KEY: " " });
+    expect(alertas).toEqual([expect.stringMatching(/GRANCRM_API_KEY/)]);
+    expect(configGranCRM({})).toBeNull();
+    expect(configGranCRM({ GRANCRM_API_KEY: " gck_x " })).toEqual({ url: "https://api.grancrm.com.br", chave: "gck_x" });
+    expect(configGranCRM({ GRANCRM_API_KEY: "gck_x", GRANCRM_URL: "https://api.grancrm.online/" })?.url).toBe("https://api.grancrm.online");
   });
 
   test("cada grupo diz qual variável falta", () => {

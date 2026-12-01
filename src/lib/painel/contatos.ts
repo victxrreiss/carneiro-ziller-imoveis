@@ -21,6 +21,8 @@ export type LinhaContato = {
   /** Caminho + query da página de onde veio o contato. */
   pagina: string;
   imovel: { id: string; codigo: string; titulo: string } | null;
+  /** Envio ao GranCRM (src/lib/interesse/crm.ts). */
+  crm: { situacao: "pendente" | "enviado" | "erro" | "anterior"; numero: number | null; erro: string | null };
 };
 
 export async function listarContatos(
@@ -54,6 +56,9 @@ export async function listarContatos(
       imovelId: imoveis.id,
       imovelCodigo: imoveis.codigo,
       imovelTitulo: imoveis.titulo,
+      crmSituacao: interesses.crmSituacao,
+      crmNumero: interesses.crmLeadNumero,
+      crmErro: interesses.crmErro,
     })
     .from(interesses)
     .leftJoin(imoveis, eq(interesses.imovelId, imoveis.id))
@@ -62,8 +67,9 @@ export async function listarContatos(
     .limit(CONTATOS_POR_PAGINA)
     .offset((atual - 1) * CONTATOS_POR_PAGINA);
 
-  const itens = linhas.map(({ imovelId, imovelCodigo, imovelTitulo, ...l }) => ({
+  const itens = linhas.map(({ imovelId, imovelCodigo, imovelTitulo, crmSituacao, crmNumero, crmErro, ...l }) => ({
     ...l,
+    crm: { situacao: crmSituacao, numero: crmNumero, erro: crmErro },
     imovel: imovelId === null ? null : { id: imovelId, codigo: imovelCodigo ?? "", titulo: imovelTitulo ?? "" },
   }));
   return { itens, total, pagina: atual, paginas };

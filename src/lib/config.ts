@@ -121,6 +121,16 @@ export function emailsDeLeads(env: Env = process.env): string[] {
 }
 
 /**
+ * GranCRM (destino dos leads). Opcional: sem GRANCRM_API_KEY os leads ficam guardados como
+ * pendentes e vão quando a chave existir. GRANCRM_URL troca o ambiente (testes: api.grancrm.online).
+ */
+export function configGranCRM(env: Env = process.env): { url: string; chave: string } | null {
+  const chave = env.GRANCRM_API_KEY?.trim();
+  if (!chave) return null;
+  return { url: (env.GRANCRM_URL?.trim() || "https://api.grancrm.com.br").replace(/\/$/, ""), chave };
+}
+
+/**
  * Chamada na inicialização do servidor em produção. Banco, fotos e endereço do
  * site são indispensáveis: faltando, derruba o boot com a lista completa. Sem
  * e-mail o site público funciona; só convites, redefinição de senha e avisos de
@@ -139,7 +149,7 @@ export function validarConfigProducao(env: Env = process.env): { alertas: string
   const faltando = [configBanco, configFotos, urlDoSite].flatMap(faltam);
   if (faltando.length) throw new Error(`Configuração incompleta. Defina no ambiente: ${faltando.join(", ")}.`);
   const email = faltam(configSmtp);
-  return {
-    alertas: email.length ? [`E-mail não configurado (${email.join(", ")}): convites, redefinição de senha e avisos de interesse não serão enviados.`] : [],
-  };
+  const alertas = email.length ? [`E-mail não configurado (${email.join(", ")}): convites, redefinição de senha e avisos de interesse não serão enviados.`] : [];
+  if (!configGranCRM(env)) alertas.push("GranCRM não configurado (GRANCRM_API_KEY): os leads ficam pendentes no banco até a chave existir.");
+  return { alertas };
 }

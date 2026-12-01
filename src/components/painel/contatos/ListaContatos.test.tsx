@@ -1,9 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { LinhaTela } from "./ListaContatos";
 import { ListaContatos } from "./ListaContatos";
 
-const base = { criadoEm: new Date("2026-11-04T13:30:00Z"), data: "04/11/2026", hora: "10h30", origem: "site", observacoes: "" };
+vi.mock("@/app/painel/_acoes/contatos", () => ({ reenviarAoCRMAction: async () => {} }));
+
+const base = {
+  criadoEm: new Date("2026-11-04T13:30:00Z"),
+  data: "04/11/2026",
+  hora: "10h30",
+  origem: "site",
+  observacoes: "",
+  crm: { situacao: "enviado" as const, numero: 716, erro: null },
+};
 const comImovel: LinhaTela = {
   ...base,
   id: "a",
@@ -47,6 +56,20 @@ describe("ListaContatos", () => {
     const td = linhaDe("Duda");
     expect(within(td).getByText("CZ1100 (excluído)")).toBeTruthy();
     expect(within(td).queryByRole("link", { name: /CZ1100/ })).toBeNull();
+  });
+
+  test("GranCRM: enviado com o número do negócio; erro e anterior com botão de reenviar", () => {
+    const comErro: LinhaTela = { ...geral, id: "d", nome: "Eva", crm: { situacao: "erro", numero: null, erro: "HTTP 422" } };
+    const antes: LinhaTela = { ...geral, id: "e", nome: "Fábio", crm: { situacao: "anterior", numero: null, erro: null } };
+    const pendente: LinhaTela = { ...geral, id: "f", nome: "Gil", crm: { situacao: "pendente", numero: null, erro: null } };
+    render(<ListaContatos linhas={[comImovel, comErro, antes, pendente]} {...props} />);
+    expect(within(linhaDe("Carla Souza")).getByText("ENVIADO")).toBeTruthy();
+    expect(within(linhaDe("Carla Souza")).getByText("Negócio #716")).toBeTruthy();
+    expect(within(linhaDe("Eva")).getByText("ERRO").getAttribute("title")).toBe("HTTP 422");
+    expect(within(linhaDe("Eva")).getByRole("button", { name: "Tentar de novo (contato de Eva)", hidden: true })).toBeTruthy();
+    expect(within(linhaDe("Fábio")).getByRole("button", { name: "Enviar ao GranCRM (contato de Fábio)", hidden: true })).toBeTruthy();
+    expect(within(linhaDe("Gil")).getByText("PENDENTE")).toBeTruthy();
+    expect(within(linhaDe("Gil")).queryByRole("button", { hidden: true })).toBeNull();
   });
 
   test("sem linhas: mensagem vazia", () => {

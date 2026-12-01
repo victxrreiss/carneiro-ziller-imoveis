@@ -118,6 +118,9 @@
 .cz a.pn-ttl:hover{color:var(--vinho)}
 .cz .pn-two{display:flex;flex-direction:column;gap:2px}
 .cz .pn-muted{font-size:12px;color:var(--cinza)}
+.cz .pn-link-btn{padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--azul-noite);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.cz .pn-link-btn:hover{color:var(--vinho)}
+.cz .pn-link-btn:focus-visible{outline:2px solid var(--azul-noite);outline-offset:2px}
 .cz .pn-money{font-weight:600;color:var(--azul-noite);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cz .pn-money small{font-size:11px;font-weight:500;color:var(--texto-secundario)}
 .cz .pn-date{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--texto-secundario)}

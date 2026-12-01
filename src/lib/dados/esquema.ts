@@ -247,9 +247,38 @@ export const interesses = pgTable(
     origem: text("origem").notNull().default("site"),
     url: text("url").notNull().default(""),
     criadoEm: momento("criado_em").notNull().defaultNow(),
+    /**
+     * Envio ao GranCRM (src/lib/interesse/crm.ts): `pendente` até o CRM aceitar (`enviado`);
+     * `erro` quando o CRM recusou os dados ou acabaram as tentativas; `anterior` nos leads
+     * de antes da integração, que não são enviados sozinhos.
+     */
+    crmSituacao: text("crm_situacao", { enum: ["pendente", "enviado", "erro", "anterior"] }).notNull().default("pendente"),
+    crmLeadId: text("crm_lead_id"),
+    /** O número do negócio na tela do CRM (#716). */
+    crmLeadNumero: integer("crm_lead_numero"),
+    crmTentativas: integer("crm_tentativas").notNull().default(0),
+    /** Próxima tentativa; também serve de trava enquanto um envio está em andamento. */
+    crmTentarEm: momento("crm_tentar_em"),
+    crmErro: text("crm_erro"),
   },
-  (t) => [index("interesses_imovel").on(t.imovelId), index("interesses_criado_em").on(t.criadoEm)],
+  (t) => [index("interesses_imovel").on(t.imovelId), index("interesses_criado_em").on(t.criadoEm), index("interesses_crm_pendentes").on(t.crmSituacao, t.crmTentarEm)],
 );
+
+/**
+ * Imóveis enviados ao GranCRM como produtos (src/lib/integracoes/produtos.ts). Chave pelo código, sem FK:
+ * a linha fica depois que o imóvel é excluído, para desativar o produto no CRM.
+ */
+export const crmProdutos = pgTable("crm_produtos", {
+  codigo: text("codigo").primaryKey(),
+  /** Id do produto no CRM; nulo até o primeiro envio dar certo. */
+  produtoId: text("produto_id"),
+  /** Hash do último corpo aceito pelo CRM: igual ao atual, não reenvia. "removido" depois de desativar um excluído. */
+  hash: text("hash"),
+  sincronizadoEm: momento("sincronizado_em"),
+  tentativas: integer("tentativas").notNull().default(0),
+  tentarEm: momento("tentar_em"),
+  erro: text("erro"),
+});
 
 /** Limite de envios por janela (ex.: formulário público por IP). A chave guarda só o hash do IP. */
 export const limitesEnvio = pgTable("limites_envio", {

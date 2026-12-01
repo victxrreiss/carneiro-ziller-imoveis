@@ -1,6 +1,7 @@
 // Contatos recebidos pelo site. Sem estado de cliente: a paginação é por link
 // (?pagina=N), então a página inteira vem do servidor.
 import Link from "next/link";
+import { reenviarAoCRMAction } from "@/app/painel/_acoes/contatos";
 import type { LinhaContato } from "@/lib/painel/contatos";
 import { painel } from "@/lib/routes";
 
@@ -38,6 +39,36 @@ function Contato({ l }: { l: LinhaTela }) {
   );
 }
 
+/** Situação do lead no GranCRM; com erro (ou de antes da integração), um botão manda de novo. */
+function Crm({ l }: { l: LinhaTela }) {
+  const { situacao, numero, erro } = l.crm;
+  if (situacao === "enviado")
+    return (
+      <div className="pn-two">
+        <span className="pn-status is-ok">ENVIADO</span>
+        {numero !== null && <span className="pn-muted">Negócio #{numero}</span>}
+      </div>
+    );
+  if (situacao === "pendente") return <span className="pn-status is-draft">PENDENTE</span>;
+  return (
+    <div className="pn-two">
+      {situacao === "erro" ? (
+        <span className="pn-status is-off" title={erro ?? undefined}>
+          ERRO
+        </span>
+      ) : (
+        <span className="pn-muted">Antes da integração</span>
+      )}
+      <form action={reenviarAoCRMAction.bind(null, l.id)}>
+        <button type="submit" className="pn-link-btn">
+          {situacao === "erro" ? "Tentar de novo" : "Enviar ao GranCRM"}{" "}
+          <span className="sr-only">(contato de {l.nome})</span>
+        </button>
+      </form>
+    </div>
+  );
+}
+
 // Página de origem: sempre texto, nunca link (o valor vem do visitante).
 const origem = (l: LinhaTela) => l.pagina || "—";
 
@@ -65,6 +96,7 @@ export function ListaContatos({ linhas, total, pagina, paginas, porPagina }: Pro
                   <th scope="col">OBSERVAÇÕES</th>
                   <th scope="col">IMÓVEL</th>
                   <th scope="col">PÁGINA DE ORIGEM</th>
+                  <th scope="col">GRANCRM</th>
                 </tr>
               </thead>
               <tbody>
@@ -86,6 +118,9 @@ export function ListaContatos({ linhas, total, pagina, paginas, porPagina }: Pro
                     </td>
                     <td className="pn-muted" style={{ wordBreak: "break-all" }}>
                       {origem(l)}
+                    </td>
+                    <td>
+                      <Crm l={l} />
                     </td>
                   </tr>
                 ))}
@@ -109,6 +144,7 @@ export function ListaContatos({ linhas, total, pagina, paginas, porPagina }: Pro
                 <div className="pn-card-foot">
                   <Imovel l={l} />
                   <span className="pn-muted">{origem(l)}</span>
+                  <Crm l={l} />
                 </div>
               </li>
             ))}
