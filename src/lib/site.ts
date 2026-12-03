@@ -1,10 +1,10 @@
 // Dados institucionais exibidos no site (marca única, um só contato).
 export const empresa = {
   nome: "Carneiro & Ziller Imóveis",
-  creci: "CRECI 7904",
+  creci: "CRECI 7904 · CRECI 7764 MG",
   telefone: "(31) 99539-5988",
   whatsapp: "5531995395988",
-  email: "contato@carneiroinvestimoveis.com.br",
+  email: "contato@carneiroziller.com.br",
   endereco: ["Alameda Oscar Niemeyer, 288", "Vale do Sereno, Nova Lima - MG"],
 } as const satisfies {
   nome: string;

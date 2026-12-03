@@ -12,13 +12,13 @@ describe("Footer", () => {
     const { container } = render(await Footer());
     expect(screen.getByRole("link", { name: "(31) 99539-5988" })).toHaveAttribute("href", "tel:+5531995395988");
     expect(screen.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5531995395988");
-    expect(screen.getByRole("link", { name: "contato@carneiroinvestimoveis.com.br" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "contato@carneiroziller.com.br" })).toHaveAttribute(
       "href",
-      "mailto:contato@carneiroinvestimoveis.com.br",
+      "mailto:contato@carneiroziller.com.br",
     );
     expect(container).toHaveTextContent("Alameda Oscar Niemeyer, 288");
     expect(container).toHaveTextContent("Vale do Sereno, Nova Lima - MG");
-    expect(container).toHaveTextContent("CRECI 7904");
+    expect(container).toHaveTextContent("CRECI 7904 · CRECI 7764 MG");
   });
 
   test("navegação do rodapé: os itens do menu e a política de privacidade", async () => {

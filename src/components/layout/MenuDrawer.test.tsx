@@ -32,7 +32,7 @@ describe("MenuDrawer", () => {
     expect(screen.getByRole("link", { name: "Sobre nós" })).toHaveAttribute("href", "/sobre");
     expect(screen.getByRole("link", { name: "Falar no WhatsApp" })).toHaveAttribute("href", "https://wa.me/5531995395988");
     expect(screen.getByRole("link", { name: "(31) 99539-5988" })).toHaveAttribute("href", "tel:+5531995395988");
-    expect(dialog).toHaveTextContent("CRECI 7904");
+    expect(dialog).toHaveTextContent("CRECI 7904 · CRECI 7764 MG");
     expect(screen.getByRole("link", { name: "SOU CORRETOR" })).toHaveAttribute("href", "/painel/entrar");
     expect(screen.getByRole("button", { name: "Fechar menu" })).toHaveFocus();
   });
